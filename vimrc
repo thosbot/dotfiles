@@ -6,6 +6,10 @@
 set encoding=utf8
 set nocompatible " non vi-compatible
 
+" CVE-2007-2438
+set nomodeline
+set modelines=0
+
 """""""
 " Plugins
 "
