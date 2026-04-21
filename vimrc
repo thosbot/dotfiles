@@ -107,7 +107,7 @@ set ttyfast             " Faster redrawing
 set showcmd             " show command in bottom bar
 set lazyredraw          " redraw only when we need to
 set viewoptions=folds,options,cursor,unix,slash
-set updatetime=100      " default delay before updating in milliseconds
+set updatetime=1000     " default delay before updating in milliseconds
 
 set ruler               " cursor position and percentage through file
 set scrolloff=5         " min number of line above/below cursor
@@ -150,6 +150,10 @@ runtime macros/matchit.vim
 
 " Set to auto read when a file is changed from the outside
 set autoread
+" Check for file changes on disk while the cursor is idle
+au FocusGained  * checktime
+au CursorHold   * checktime
+au CursorHoldI  * checktime
 
 " Define and initialize an autocmd group `vimrc`
 augroup vimrc
