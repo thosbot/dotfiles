@@ -376,9 +376,18 @@ let g:ale_completion_enabled=1
 let g:ale_fix_on_save=1
 let g:airline#extensions#ale#enabled=1
 
+Plug 'dense-analysis/ale'
+
+" let g:ale_linters = {
+" \   'go': ['golangci-lint', 'gopls'],
+" \}
+
 let g:ale_lint_on_text_changed='never'
-let g:ale_lint_on_enter=1
 let g:ale_lint_on_insert_leave=0
+let g:ale_lint_on_enter=1
+let g:ale_lint_on_save=1
+
+" let g:ale_go_golangci_lint_options='--no-cache'
 
 let g:ale_set_highlights=0
 let g:ale_set_balloons=0
@@ -411,15 +420,16 @@ function ALELSPMappings()
         nnoremap <buffer> K :ALEDocumentation<cr>
         nnoremap <buffer> <C-^> :ALEFindReferences<CR>
         nnoremap <buffer> <C-]> :ALEGoToDefinition<CR>
-        nnoremap <buffer> <C-h> :ALEHover<cr>
         nnoremap <buffer> <C-i> :ALEGoToImplementation<CR>
-        " C-e collides with pagination
-        " nnoremap <buffer> <C-e> :ALEDetail<CR>
 
-        nnoremap <buffer> gr :ALEFindReferences<cr>
         nnoremap <buffer> gd :ALEGoToDefinition<cr>
-        nnoremap <buffer> gy :ALEGoToTypeDefinition<cr>
+        nnoremap <buffer> ge :ALEDetail<CR>
         nnoremap <buffer> gh :ALEHover<cr>
+        nnoremap <buffer> gr :ALEFindReferences<cr>
+        nnoremap <buffer> gy :ALEGoToTypeDefinition<cr>
+
+		nmap <silent> <leader>aj :ALENextWrap<cr>
+		nmap <silent> <leader>ak :ALEPreviousWrap<cr>
 
         setlocal omnifunc=ale#completion#OmniFunc
     else
