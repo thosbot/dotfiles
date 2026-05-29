@@ -107,7 +107,7 @@ set ttyfast             " Faster redrawing
 set showcmd             " show command in bottom bar
 set lazyredraw          " redraw only when we need to
 set viewoptions=folds,options,cursor,unix,slash
-set updatetime=1000     " default delay before updating in milliseconds
+set updatetime=500     " default delay before updating in milliseconds
 
 set ruler               " cursor position and percentage through file
 set scrolloff=5         " min number of line above/below cursor
@@ -161,7 +161,7 @@ augroup vimrc
     autocmd!
 augroup END
 
-let g:mapleader = '\'
+let mapleader = '\'
 
 " Opening and sourcing .vimrc
 nnoremap <leader>ev :split $MYVIMRC<cr>
@@ -365,7 +365,9 @@ nmap <F9> :NERDTreeToggle<CR>
 let NERDTreeShowHidden=0
 let NERDTreeIgnore=['\~$', '\.swo$', '\.swp$']
 
+" Open tagbar and move cursor to window
 nmap <F10> :TagbarToggle<CR><C-w>l
+let g:tagbar_width = 60
 
 """""""
 " ALE
@@ -375,8 +377,6 @@ let g:ale_enabled=1
 let g:ale_completion_enabled=1
 let g:ale_fix_on_save=1
 let g:airline#extensions#ale#enabled=1
-
-Plug 'dense-analysis/ale'
 
 " let g:ale_linters = {
 " \   'go': ['golangci-lint', 'gopls'],
@@ -428,8 +428,8 @@ function ALELSPMappings()
         nnoremap <buffer> gr :ALEFindReferences<cr>
         nnoremap <buffer> gy :ALEGoToTypeDefinition<cr>
 
-		nmap <silent> <leader>aj :ALENextWrap<cr>
-		nmap <silent> <leader>ak :ALEPreviousWrap<cr>
+        nmap <silent> <leader>aj :ALENextWrap<cr>
+        nmap <silent> <leader>ak :ALEPreviousWrap<cr>
 
         setlocal omnifunc=ale#completion#OmniFunc
     else
@@ -437,7 +437,11 @@ function ALELSPMappings()
         silent! unmap <buffer> <C-^>
     endif
 endfunction
-autocmd BufRead,FileType * call ALELSPMappings()
+
+augroup ALEMappings
+    autocmd!
+    autocmd BufRead,FileType * call ALELSPMappings()
+augroup END
 
 
 """""""
@@ -463,41 +467,44 @@ nnoremap <C-6> g^
 
 " Highlighting for searches - turn off with spacebar
 set hlsearch
-noremap <Leader> <Space> :silent noh<Bar>echo<CR>
+noremap <Leader><Space> :silent noh<Bar>echo<CR>
 set noincsearch ignorecase smartcase
 
-if executable("ack")
+if executable("rg")
+    set grepprg=rg\ --vimgrep\ --smart-case
+    set grepformat=%f:%l:%c:%m
+elseif executable("ack")
     set grepprg=ack\ -H\ --nogroup\ --nocolor
 endif
 
-" From Damian Conway: ring match highlighting in red
+" Ring match highlighting (from Damian Conway)
 nnoremap <silent> n   n:call HLNext(0.4)<cr>
 nnoremap <silent> N   N:call HLNext(0.4)<cr>
 
-function! HLNext (blinktime)
-    highlight RedOnRed ctermfg=red ctermbg=red
+function! HLNext(blinktime)
+    highlight RedBorder ctermbg=red guibg=red
 
     let [bufnum, lnum, col, off] = getpos('.')
-    let matchlen = strlen(matchstr(strpart(getline('.'),col-1),@/))
-    echo matchlen
+    let matchtext = matchstr(strpart(getline('.'), col-1), @/)
+    if empty(matchtext)
+        let matchtext = ' '
+    endif
 
-    " Get virtual column from real column (byte-indexed)
-    let virt_col = virtcol([lnum, col])
-    let start_virt = max([virt_col - 4, 1])
-    let end_virt   = virt_col + matchlen + 2
+    let winid = popup_create(matchtext, #{
+        \ line: 'cursor-1',
+        \ col: 'cursor-1',
+        \ minwidth: len(matchtext),
+        \ maxwidth: len(matchtext),
+        \ minheight: 1,
+        \ maxheight: 1,
+        \ border: [1,1,1,1],
+        \ borderchars: [' '],
+        \ borderhighlight: ['RedBorder'],
+        \ highlight: 'Search',
+        \ zindex: 300,
+        \ })
 
-    let ring_pat = (lnum > 1 ? '\%'.(lnum-1).'l\%>'.start_virt .'v\%<'.(end_virt + 1).'v.\|' : '')
-        \ . '\%'.lnum.'l\%>'.start_virt.'v\%<'.virt_col.'v.'
-        \ . '\|'
-        \ . '\%'.lnum.'l\%>'.(virt_col + matchlen - 1).'v\%<'.(end_virt + 1).'v.'
-        \ . '\|'
-        \ . '\%'.(lnum+1).'l\%>'.start_virt.'v\%<'.(end_virt + 1).'v.'
-
-    let ring = matchadd('RedOnRed', ring_pat, 101)
-    redraw
-    exec 'sleep ' . float2nr(a:blinktime * 750) . 'm'
-    call matchdelete(ring)
-    redraw
+    call timer_start(float2nr(a:blinktime * 1000), {-> popup_close(winid)})
 endfunction
 
 """""""
@@ -526,8 +533,11 @@ endfunction
 """""""
 
 " Tmux
-autocmd BufEnter * call system("tmux rename-window " . expand("%:t"))
-autocmd VimLeave * call system("tmux rename-window bash")
+augroup TmuxRename
+    autocmd!
+    autocmd BufEnter * call system("tmux rename-window " . expand("%:t"))
+    autocmd VimLeave * call system("tmux rename-window bash")
+augroup END
 
 " Source a local, machine-specific Vim RC
 if filereadable($HOME.'/.config/vim/local.vim')
@@ -561,14 +571,22 @@ endif
 
 scriptencoding utf-8
 
-" Instead of reverting the cursor to the last position in the buffer, we
-" set it to the first line when editing a git commit message
-au FileType gitcommit au! BufEnter COMMIT_EDITMSG call setpos('.', [0, 1, 1, 0])
+" Set cursor to first line when editing a git commit message
+augroup GitCommitCursor
+    autocmd!
+    autocmd FileType gitcommit call setpos('.', [0, 1, 1, 0])
+augroup END
 
 " Map <Leader>ff to display all lines with keyword under cursor
 " and ask which one to jump to
 nmap <Leader>ff [I:let nr = input("Which one: ")<Bar>exe "normal " . nr ."[\t"<CR>
 
 " Pretty print JSON
-nmap <leader>jt <Esc>:%!python -m json.tool<CR><Esc>:set filetype=json<CR>
+nmap <leader>jt <Esc>:%!python3 -m json.tool<CR><Esc>:set filetype=json<CR>
 let g:vim_json_syntax_conceal = 0
+
+let g:vim_markdown_conceal = 0
+let g:vim_markdown_conceal_code_blocks = 0
+
+" Find merge conflict markers
+map <leader>fc /\v^[<\|=>]{7}( .*\|$)<CR>
