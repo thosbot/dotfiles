@@ -1,8 +1,3 @@
-eval `dircolors -b`
-alias ls='ls --color=auto'
-
-alias free='free --wide --human'
-
 # 3-month calendar
 alias cal3='cal -3'
 
@@ -14,7 +9,6 @@ alias cp='cp -i'
 # Display ANSI color escape sequences, quit if one screen, disable sending the
 # termcap initialization and deinitialization strings
 alias less='less -RFX'
-alias bat='batcat'
 
 # Create parent dirs and print a message for each created directory
 alias mkdir='mkdir -pv'

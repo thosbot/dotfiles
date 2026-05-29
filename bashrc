@@ -8,26 +8,19 @@ shopt -s histappend     # Append to the history file, don't overwrite it
 shopt -s cmdhist        # Save multi-line commands as one command
 shopt -s cdable_vars
 
-export XENVIRONMENT="${HOME}/.Xdefaults"
 export VISUAL=vim
 export EDITOR="$VISUAL"
-
-if command -v batcat &> /dev/null
-then
-    export MANROFFOPT="-c"
-    export MANPAGER="sh -c 'col -bx | batcat -l man -p'"
-fi
 
 if command -v cheat &>/dev/null
 then
     export CHEAT_USE_FZF=true
 fi
 
+export HISTSIZE=100000
+export HISTFILESIZE=200000
+export HISTCONTROL='ignoreboth:erasedups' # both = space and dups
+export HISTIGNORE='history:exit:clear:ls:ll:la:pwd'
 export HISTTIMEFORMAT='[%F %T] '
-export HISTCONTROL='ignorespace:erasedups:ignoredups'
-export HISTIGNORE='history'
-export HISTFILESIZE=100000000
-export HISTSIZE=1000000
 
 # Correct small errors in directory names given to the `cd` builtin
 shopt -s cdspell

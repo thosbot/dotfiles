@@ -1,6 +1,6 @@
 bg-run() {
     cmd=$1; shift
-    $cmd "$@" >/tmp/$cmd.out 2>/tmp/$cmd.err &
+    "$cmd" "$@" >/tmp/"$cmd".out 2>/tmp/"$cmd".err &
 }
 
 # Syntax highlighting in the terminal
@@ -20,18 +20,10 @@ readmarkdown() {
     pandoc --from markdown --to html5 "$1" --self-contained | lynx -stdin
 }
 
-# Convert Markdown file to HTML and open in Firefox
-openmarkdown() {
-    filename=$(basename -- ${1%.*})
-    htmlfile="/tmp/${filename}_${RANDOM}.html"
-    pandoc --from markdown --to html5 $1 --css $HOME/.pandoc/css/md.css --self-contained > $htmlfile
-    firefox $htmlfile
-}
-
 # List only directory names that begin with the arg provided
 # E.g. `ls a` lists all directories that begin with "a"
 lsdir() {
-    ls -d $1*/
+    ls -d "$1"*/
 }
 
 # List only dot files and dot directories
@@ -46,6 +38,10 @@ lsip() {
     if [[ "$ipv4" != "$ipv6" ]]; then
         echo "$ipv4 / $ipv6"
     else
-        echo $ipv4
+        echo "$ipv4"
     fi
+}
+
+function git-watch() {
+  watch -ct -n1 git --no-pager log --color --all --oneline --decorate --graph
 }
