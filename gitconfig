@@ -6,10 +6,11 @@
 
 [alias]
     # Shortcut
-    co = checkout
-    ci = commit
-    st = status
     br = branch
+    ci = commit
+    co = checkout
+    st = status
+    sw = switch
 
     # Change command default
     status = status --untracked-files
@@ -25,7 +26,7 @@
     codegrep = "!f() { GREPDIFF_REGEX=\"$1\" git -c diff.external=pickaxe-diff log -p --ext-diff -S \"$@\"; }; f"
 
     # List local branches whose upstream is gone
-    deadbranch = !sh -c \"git remote prune origin && git branch -vv | grep ': gone]' | awk '{print \\$1}'\" -
+    po = !sh -c \"git remote prune origin && git branch -vv | grep ': gone]' | awk '{print \\$1}'\" -
 
 [core]
     pager = delta
