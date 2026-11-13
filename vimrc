@@ -470,10 +470,7 @@ set hlsearch
 noremap <Leader><Space> :silent noh<Bar>echo<CR>
 set noincsearch ignorecase smartcase
 
-if executable("rg")
-    set grepprg=rg\ --vimgrep\ --smart-case
-    set grepformat=%f:%l:%c:%m
-elseif executable("ack")
+if executable("ack")
     set grepprg=ack\ -H\ --nogroup\ --nocolor
 endif
 
