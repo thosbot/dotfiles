@@ -557,14 +557,7 @@ endif
 let g:tex_flavor='latex'
 let g:ragtag_global_maps = 1 " Set default ragtag key mappings
 
-function! s:ToggleBlame()
-    if &l:filetype ==# 'fugitiveblame'
-        close
-    else
-        Git blame --ignore-space-change
-    endif
-endfunction
-nnoremap <leader>gb :call <SID>ToggleBlame()<CR>
+nnoremap <leader>gb :Git blame -w<CR>
 
 " Delete comment character when joining commented lines
 if v:version > 703 || v:version == 703 && has("patch541")
