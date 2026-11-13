@@ -54,7 +54,7 @@
     tool = vimdiff
     colorMoved = default
 
-[includeIf "gitdir:~/proj/"]
+[includeIf "gitdir:~/Projects/"]
     path = ~/.config/git/thosbot.gitconfig
 
 [includeIf "gitdir:~/dev/"]
