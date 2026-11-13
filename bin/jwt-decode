@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+#
+# Decode a JWT's header and payload. The signature is NOT verified: this
+# shows what a token claims, not whether those claims can be trusted.
+#
+# Usage:
+#   jwt-decode <token>
+#   pbpaste | jwt-decode        # keeps the token out of shell history
+#
+# A leading "Bearer " is stripped, so an Authorization header value can be
+# pasted as is. With jq installed, the JSON is pretty-printed and iat, nbf
+# and exp are also shown as UTC dates.
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: ${0##*/} [token]   (reads the token from stdin when omitted)" >&2
+  exit 2
+}
+
+# base64url differs from base64 in two characters and in dropping the
+# trailing "=" padding; undo both before handing it to base64.
+b64url_decode() {
+  local s=${1//-/+}
+  s=${s//_//}
+  case $(( ${#s} % 4 )) in
+    0) ;;
+    2) s+="==" ;;
+    3) s+="=" ;;
+    *) echo "error: segment is not valid base64url" >&2; return 1 ;;
+  esac
+  # --decode is spelled the same in GNU and macOS base64
+  printf '%s' "$s" | base64 --decode
+}
+
+print_json() {
+  if command -v jq >/dev/null 2>&1; then
+    jq . <<<"$1"
+  else
+    printf '%s\n' "$1"
+  fi
+}
+
+print_times() {
+  command -v jq >/dev/null 2>&1 || return 0
+  jq -r '
+    to_entries[]
+    | select(.key == "iat" or .key == "nbf" or .key == "exp")
+    | select(.value | type == "number")
+    | "\(.key): \(.value | todate)"
+      + (if .key == "exp" and .value < now then "  (expired)" else "" end)
+  ' <<<"$1"
+}
+
+main() {
+  local token
+  if (( $# > 1 )); then
+    usage
+  elif (( $# == 1 )); then
+    token=$1
+  elif [[ -t 0 ]]; then
+    usage
+  else
+    token=$(cat)
+  fi
+
+  token=${token#Bearer }
+  token=${token//[[:space:]]/}
+
+  local header payload signature extra
+  IFS=. read -r header payload signature extra <<<"$token"
+  if [[ -z $header || -z $payload || -n ${extra:-} ]]; then
+    echo "error: expected a JWT of the form header.payload.signature" >&2
+    exit 1
+  fi
+
+  local header_json payload_json
+  header_json=$(b64url_decode "$header")
+  payload_json=$(b64url_decode "$payload")
+
+  echo "== Header"
+  print_json "$header_json"
+  echo
+  echo "== Payload"
+  print_json "$payload_json"
+
+  local times
+  times=$(print_times "$payload_json")
+  if [[ -n $times ]]; then
+    echo
+    echo "== Times (UTC)"
+    printf '%s\n' "$times"
+  fi
+
+  if [[ -z ${signature:-} ]]; then
+    echo
+    echo "note: no signature segment (unsigned token)"
+  fi
+}
+
+main "$@"
