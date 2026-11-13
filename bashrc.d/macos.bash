@@ -10,6 +10,16 @@ fi
 
 alias ls='ls -G'
 
+# Convert Markdown file to HTML and open in Vivaldi
+openmarkdown() {
+    local filename htmlfile
+    filename=$(basename -- "${1%.*}")
+    htmlfile="/tmp/${filename}_${RANDOM}.html"
+    pandoc --from markdown --to html5 "$1" --css "$HOME/.config/pandoc/css/md.css" \
+        --standalone --embed-resources > "$htmlfile"
+    open -a Vivaldi "$htmlfile"
+}
+
 if type brew &>/dev/null
 then
   HOMEBREW_PREFIX="$(brew --prefix)"
