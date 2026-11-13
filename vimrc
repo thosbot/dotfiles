@@ -532,8 +532,13 @@ endfunction
 " Tmux
 augroup TmuxRename
     autocmd!
-    autocmd BufEnter * call system("tmux rename-window " . expand("%:t"))
-    autocmd VimLeave * call system("tmux rename-window bash")
+    if !empty($TMUX)
+        if !exists('g:tmux_orig_window')
+            let g:tmux_orig_window = trim(system("tmux display-message -p '#W'"))
+        endif
+        autocmd BufEnter * call system("tmux rename-window " . shellescape(expand("%:t")))
+        autocmd VimLeave * call system("tmux rename-window " . shellescape(g:tmux_orig_window))
+    endif
 augroup END
 
 " Source a local, machine-specific Vim RC
